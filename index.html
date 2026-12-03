@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il saluto di Beatrice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, luminoso, da leggere in classe a tre metri di distanza
+   IDEA: un codice miniato: il sonetto è la pagina, le sette prove sono sigilli d'oro
+   PICTURE: il sonetto stesso, grande, sempre visibile, che si accende parola per parola
+   COLOUR and TYPE: blu lapislazzuli + oro su bianco; Cormorant per titoli e versi, Atkinson Hyperlegible per le consegne
+   LAYOUT: sonetto a sinistra, stanza a destra, sigilli in alto; su schermi stretti si impila */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1430);--ink:light-dark(#141a33,#eef1fb);--soft:light-dark(#5b6386,#aab3d6);--lap:light-dark(#1f3a93,#7f9cff);--lapbg:light-dark(#1f3a93,#16214d);--gold:#d6a62a;--goldsoft:light-dark(#fbf1d3,#3a3110);--card:light-dark(#f3f5fc,#151e42);--line:light-dark(#d5dbef,#2a376b);--ok:light-dark(#1d7a4a,#5fd39a);--okbg:light-dark(#e2f5ea,#123527);--no:light-dark(#b3261e,#ff8a80);--nobg:light-dark(#fde7e5,#3d1614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.verse{font-family:"Cormorant Garamond",Georgia,serif}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:10px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--lapbg);color:#fff;padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:clamp(28px,3.2vw,44px);line-height:1.05}
+header h1 small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:16px;font-weight:400;opacity:.8;margin-top:4px}
+.seals{display:flex;gap:10px;flex-wrap:wrap}
+.seal{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.45);font:700 26px "Cormorant Garamond",serif;color:rgba(255,255,255,.5);background:none;padding:0;min-height:0}
+.seal.done{border:2px solid #f3d27a;background:radial-gradient(circle at 35% 30%,#f7dc8a,var(--gold) 55%,#9b7414);color:#3b2a00;box-shadow:0 3px 0 #7a5a0c}
+.seal.cur{border-color:#fff;color:#fff}
+.tools{display:flex;gap:8px;align-items:center}
+.tools button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 14px}
+#clock{font:700 26px "Atkinson Hyperlegible",sans-serif;font-variant-numeric:tabular-nums;min-width:4ch}
+</style>
+<header>
+  <h1>Il saluto di Beatrice<small>Escape room su «Tanto gentile e tanto onesta pare» · Vita Nuova, cap. XXVI</small></h1>
+  <div class="seals" id="seals" aria-label="Sigilli conquistati"></div>
+  <div class="tools"><span id="clock">00:00</span><button id="pause">Pausa</button><button id="full">Schermo intero</button></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.25fr);gap:0;min-height:calc(100vh - 90px)}
+.page{padding:28px max(3vw,18px);border-right:6px double var(--gold);background:var(--card)}
+.page h2{margin:0 0 4px;font-size:22px;color:var(--soft);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400}
+.verse{font-size:clamp(22px,1.9vw,30px);line-height:1.38;margin:0}
+.verse .n{display:inline-block;width:2.1em;font-size:.6em;color:var(--soft);font-family:"Atkinson Hyperlegible",sans-serif;text-align:right;padding-right:.6em}
+.verse.gap{margin-top:.55em}
+.w{border-radius:6px;padding:0 2px;transition:background .25s}
+.clickable .w{cursor:pointer;text-decoration:underline dotted var(--soft);text-underline-offset:5px}
+.w.given{background:var(--goldsoft);box-shadow:inset 0 -3px 0 var(--gold)}
+.w.pick{background:var(--lap);color:#fff}
+.w.okw{background:var(--okbg);color:var(--ok);box-shadow:inset 0 -3px 0 var(--ok)}
+.w.now{background:var(--nobg);color:var(--no)}
+.page .src{font-size:14px;color:var(--soft);margin-top:18px}
+.room{padding:28px max(3vw,18px) 40px}
+.room h2{font-size:clamp(32px,3vw,48px);line-height:1.05;margin:0 0 6px;color:var(--lap);text-wrap:balance}
+.kicker{color:var(--soft);font-size:17px;margin:0}
+.task{font-size:21px;margin:12px 0 18px;max-width:46em}
+.task b{color:var(--lap)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{border:0;padding:10px 22px;font-weight:700}
+.go{background:var(--lap);color:#fff}
+.ghost{background:none;border:2px solid var(--line);color:var(--ink)}
+.tiny{background:none;border:0;color:var(--soft);font-size:15px;text-decoration:underline;margin-left:auto}
+.msg{margin-top:16px;padding:14px 18px;border-radius:12px;display:none}
+.msg.show{display:block}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.no{background:var(--nobg);color:var(--no)}
+.msg.hint{background:var(--goldsoft);color:var(--ink);border-left:6px solid var(--gold)}
+.talk{margin-top:16px;padding:18px 20px;border-radius:12px;background:var(--card);border:2px solid var(--line)}
+.talk h3{margin:0 0 6px;font-size:18px;color:var(--lap)}
+.talk p{margin:.3em 0}
+.won{display:flex;align-items:center;gap:16px;font-weight:700;color:var(--ok)}
+.won .seal{border-color:#f3d27a}
+@media(max-width:900px){main{grid-template-columns:1fr}.page{border-right:0;border-bottom:6px double var(--gold)}}
+</style>
+<main>
+  <section class="page" id="page">
+    <h2>Il testo — tenetelo sempre sott'occhio</h2>
+    <div id="sonnet"></div>
+    <p class="src">Testo: D. Alighieri, <i>Opere minori</i>, I, a cura di D. De Robertis e G. Contini.</p>
+  </section>
+  <section class="room" id="room" aria-live="polite"></section>
+</main>
+
+<style>
+.rhymes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:900px}
+.rh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.rh span{font:600 24px "Cormorant Garamond",serif}
+.rh span i{font:400 14px "Atkinson Hyperlegible",sans-serif;color:var(--soft);font-style:normal;margin-right:6px}
+.rh button{width:54px;height:54px;border:2px solid var(--lap);background:var(--card);color:var(--lap);font:700 26px "Atkinson Hyperlegible",sans-serif}
+.rh.sep{grid-column:1/-1;border:0;padding:0;font-size:15px;color:var(--soft);background:none}
+.para{font-size:22px;line-height:2.1;max-width:50em;margin:0 0 10px}
+.slot{display:inline-block;min-width:6.5em;min-height:44px;line-height:1.3;padding:6px 10px;margin:0 3px;border:2px dashed var(--lap);border-radius:10px;background:var(--bg);color:var(--lap);font-weight:700;vertical-align:middle;text-align:center}
+.slot.sel{border-style:solid;box-shadow:0 0 0 4px var(--goldsoft);border-color:var(--gold)}
+.slot.full{border-style:solid;background:var(--card)}
+.right{border-color:var(--ok)!important;color:var(--ok)!important;background:var(--okbg)!important}
+.wrong{border-color:var(--no)!important;color:var(--no)!important;background:var(--nobg)!important}
+.bank{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding:16px;border-radius:14px;background:var(--goldsoft)}
+.chip{border:2px solid var(--gold);background:var(--bg);color:var(--ink);padding:6px 16px;font-weight:700}
+.chip.used{opacity:.4}
+.cards{display:grid;gap:10px;max-width:820px}
+.card{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 16px}
+.card .k{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--soft);font-weight:700}
+.card.in .k{background:var(--lap);color:#fff}
+.card.in{border-color:var(--lap)}
+.vf{display:grid;gap:10px;max-width:900px}
+.vfr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 8px 8px 16px;border:2px solid var(--line);border-radius:12px}
+.vfr button{width:64px;border:2px solid var(--lap);background:var(--bg);color:var(--lap);font-weight:700}
+.vfr button.on{background:var(--lap);color:#fff}
+.vfr .fix{grid-column:1/-1;font-size:17px;color:var(--soft);display:none}
+.vfr.shown .fix{display:block}
+.opts{display:grid;gap:10px;max-width:900px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:12px 18px}
+.opt.on{border-color:var(--lap);box-shadow:inset 6px 0 0 var(--lap)}
+.code{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.code input{width:64px;height:72px;text-align:center;font:700 38px "Cormorant Garamond",serif;text-transform:uppercase;border:2px solid var(--lap);border-radius:12px;background:var(--bg);color:var(--ink)}
+.finale{font:700 clamp(64px,10vw,140px)/1 "Cormorant Garamond",serif;color:var(--gold);margin:10px 0;letter-spacing:.02em}
+</style>
+
+<script>
+{
+const S=[
+ ["Tanto gentile e tanto onesta pare","la donna mia quand'ella altrui saluta,","ch'ogne lingua deven tremando muta,","e li occhi no l'ardiscon di guardare."],
+ ["Ella si va, sentendosi laudare,","benignamente d'umiltà vestuta;","e par che sia una cosa venuta","da cielo in terra a miracol mostrare."],
+ ["Mostrasi sì piacente a chi la mira,","che dà per li occhi una dolcezza al core,","che 'ntender no la può chi non la prova:"],
+ ["e par che de la sua labbia si mova","un spirito soave pien d'amore,","che va dicendo a l'anima: Sospira."]];
+const WORD="SOSPIRA";
+const clean=w=>w.toLowerCase().replace(/[^a-zàèéìòù']/g,'');
+let v=0;
+document.getElementById('sonnet').innerHTML=S.map((st,i)=>st.map((l,j)=>{v++;const n=v;
+  return `<p class="verse${j===0&&i>0?' gap':''}"><span class="n">${n}</span>${l.split(' ').map(w=>`<span class="w" data-k="${n}-${clean(w)}">${w}</span>`).join(' ')}</p>`}).join('')).join('');
+
+// shuffle deterministico
+const mix=(a,seed)=>{a=a.slice();let s=seed;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const R=[
+ {t:"Prima porta · La forma",k:"Metrica",type:"rhyme",
+  task:"Ascoltate la fine di ogni verso e assegnate a ciascuno la sua <b>lettera di rima</b> (toccate il riquadro per cambiare lettera). Il primo verso è già fatto: <b>A</b>.",
+  ans:"ABBAABBACDEEDC",words:["pare","saluta","muta","guardare","laudare","vestuta","venuta","mostrare","mira","core","prova","mova","amore","Sospira"],
+  hint:"Nelle quartine ci sono solo due suoni: -are e -uta. Nelle terzine cercate le coppie: chi rima con «mira»? E con «core»?",
+  talk:"<p>È un <b>sonetto</b>: 14 endecasillabi. Fronte di due quartine a rima <b>incrociata</b> (ABBA ABBA), sirma di due terzine a rima <b>invertita</b> (CDE EDC).</p><p>Notate le parole in rima: <i>saluta, core, amore, Sospira</i>. Sono le parole chiave di tutta la poesia dantesca della lode.</p>"},
+ {t:"Seconda porta · Le parole nel tempo",k:"Lessico",type:"fill",
+  task:"Tre parole del v. 1 sembrano facili, ma per Dante avevano un significato diverso da oggi. Toccate un riquadro, poi il significato giusto.",
+  paras:["<b>gentile</b> significa {nobile d'animo}","<b>onesta</b> significa {piena di decoro e cortesia}","<b>pare</b> significa {si mostra in tutta evidenza}"],
+  extra:["sembra, ma forse non è vero","che non ruba e non mente","educata, carina nei modi"],
+  hint:"Leggete le note 1, 2 e 3 del libro: per Dante «pare» non indica un dubbio.",
+  talk:"<p>Oggi le tre parole si sono «indebolite»: <i>gentile</i> = educato, <i>onesto</i> = che non imbroglia, <i>pare</i> = sembra.</p><p><b>Da discutere:</b> perché è importante che <i>pare</i> NON voglia dire «sembra»? Che cosa cambierebbe nel senso del sonetto?</p>"},
+ {t:"Terza porta · La parafrasi",k:"Comprensione",type:"fill",
+  task:"Completate la parafrasi. Toccate uno spazio vuoto, poi la parola giusta nella cassetta. Attenzione: ci sono parole-trappola!",
+  paras:["<b>vv. 1-4</b> — La mia donna si mostra così nobile e cortese, quando {saluta} qualcuno, che ogni {lingua} ammutolisce per il tremore, e gli occhi non osano {guardarla}.",
+   "<b>vv. 5-8</b> — Avanza con atteggiamento {benevolo}, mentre sente le lodi che le sono rivolte, vestita di {umiltà}; e rivela di essere venuta dal {cielo} sulla Terra per mostrare che cosa sia un {miracolo}.",
+   "<b>vv. 9-14</b> — Si mostra così {piacente} a chi la guarda, che attraverso gli occhi {dà} al cuore una dolcezza {incomprensibile} per chi non la prova: e sembra che dal suo {volto} si muova uno {spirito} dolce pieno d'amore, che dice all'anima: «{Sospira}»."],
+  extra:["superbo","orgoglio","inferno","segreto","voce","prende","Taci","corpo"],
+  hint:"Tenete il dito sul sonetto a sinistra: le parole mancanti seguono l'ordine dei versi. «Labbia» (v. 12) indica tutto il viso: è una sineddoche.",
+  talk:"<p><b>Da dire insieme:</b> Beatrice <i>fa</i> qualcosa, oltre a salutare e camminare? Chi sono invece i soggetti dei verbi «tremare», «non ardire», «sospirare»?</p><p>Il sonetto parla quasi solo di ciò che Beatrice <b>produce negli altri</b>.</p>"},
+ {t:"Quarta porta · Il cammino del saluto",k:"Contenuto",type:"order",
+  task:"Il saluto di Beatrice attraversa chi la guarda come una catena. Toccate le tessere <b>nell'ordine</b> in cui gli effetti compaiono nel sonetto.",
+  items:["Beatrice saluta","Le lingue diventano mute, tremando","Gli occhi non hanno il coraggio di guardarla","Attraverso gli occhi una dolcezza arriva al cuore","Dal suo volto si muove uno spirito soave","L'anima sospira"],
+  hint:"Il percorso va dall'esterno all'interno: prima la bocca e gli occhi, poi il cuore, infine l'anima.",
+  talk:"<p>Il saluto (la «salute», cioè la salvezza) entra <b>dagli occhi</b>, scende al <b>cuore</b> e arriva all'<b>anima</b>. Non c'è nessun dettaglio fisico di Beatrice: niente capelli, niente occhi, niente viso descritto.</p><p>E non riguarda solo Dante: <b>tutti</b> quelli che la vedono provano questi effetti. È la «poetica della lode».</p>"},
+ {t:"Quinta porta · Gli echi",k:"Suono e struttura",type:"echo",
+  task:"Nel sonetto a sinistra <b>pare</b> (v. 1) e <b>mostrare</b> (v. 8) sono già evidenziati in oro. Toccate nel testo le <b>tre parole</b> che fanno loro da eco <b>all'inizio di un verso</b>.",
+  ans:["7-par","12-par","9-mostrasi"],given:["1-pare","8-mostrare"],
+  hint:"Due parole riprendono «pare» in forma più breve. La terza riprende «mostrare» proprio nel passaggio dalle quartine alle terzine.",
+  talk:"<p><i>pare</i> (v. 1) → <i>e par</i> (v. 7) → <i>e par</i> (v. 12): il verbo dell'apparire torna come un ritornello.</p><p><i>mostrare</i> chiude la fronte, <i>Mostrasi</i> apre la sirma: le due metà del sonetto sono cucite insieme dalla stessa parola.</p>"},
+ {t:"Sesta porta · Lo stile",k:"Stile",type:"vf",
+  task:"Vero o falso? Decidete insieme per ogni affermazione sullo stile del sonetto.",
+  rows:[["I suoni sono aspri e duri",0,"Falso: dominano le consonanti liquide (l, r) e nasali (m, n), suoni dolci."],
+   ["Il ritmo è lento e regolare",1,"Vero: gli accenti sono regolari e ripetitivi, il sonetto stesso diventa un «sospiro»."],
+   ["La sintassi è semplice, ricca di coordinate",1,"Vero: frasi piane, spesso a coppie («tanto gentile e tanto onesta»)."],
+   ["Le rime sono difficili e rare",0,"Falso: sono rime facili, molte grammaticali (gli infiniti in -are)."],
+   ["Il lessico è semplice e piano",1,"Vero: parole «dolci» e brevi, come chiede il dolce stil novo."],
+   ["Dante descrive con precisione il corpo di Beatrice",0,"Falso: la dimensione fisica sparisce; resta solo ciò che la vista trasmette all'anima."]],
+  hint:"Leggete ad alta voce i vv. 1-2: ci sono molte l, m, n? E le rime in -are che parti del discorso sono?",
+  talk:"<p>Lo stile <b>imita il contenuto</b>: Beatrice è dolce e umile, e così sono i suoni, le parole e la sintassi.</p>"},
+ {t:"Settima porta · Capire l'amore",k:"Interpretazione",type:"choice",
+  task:"Quale spiegazione corrisponde al v. 11: <b>«che 'ntender no la può chi non la prova»</b>?",
+  opts:["La dolcezza dell'amore può essere compresa solo da chi l'ha sperimentata; per gli altri è impossibile capirla","Chi non ha conosciuto Beatrice non può capire cosa si provi a vederla","L'esperienza amorosa non può essere fatta da chi non è disposto a sperimentare","L'amore non chiede di essere provato"],ans:0,
+  hint:"Il soggetto sottinteso di «la» è la dolcezza del v. 10.",
+  talk:"<p>Per Dante l'amore non si impara sui libri: si <b>conosce provandolo</b>. Tenete a mente questa idea: servirà per l'ultima porta.</p>"}
+];
+
+const st={room:-1,won:new Set(),data:{},t:0,run:false};
+const $=s=>document.querySelector(s);
+const room=$('#room');
+
+function seals(){$('#seals').innerHTML=WORD.split('').map((c,i)=>`<button class="seal${st.won.has(i)?' done':''}${st.room===i?' cur':''}" data-go="${i}" aria-label="Porta ${i+1}">${st.won.has(i)?c:i+1}</button>`).join('')}
+
+function head(r,i){return `<p class="kicker">Porta ${i+1} di 7 · ${r.k}</p><h2>${r.t}</h2><p class="task">${r.task}</p>`}
+function foot(i){return `<div class="bar"><button class="btn go" data-act="check">Verifica</button><button class="btn ghost" data-act="hint">Suggerimento</button><button class="tiny" data-act="sol">Mostra soluzione (docente)</button></div><div class="msg" id="msg"></div><div id="after"></div>`}
+
+function show(i){
+  st.room=i;seals();
+  const pg=$('#page');pg.classList.remove('clickable');
+  document.querySelectorAll('.w').forEach(w=>w.className='w');
+  if(i===-1){room.innerHTML=`<p class="kicker">Firenze, fine del Duecento</p><h2>Una donna passa per la strada e saluta.</h2>
+   <p class="task">Chi la vede resta senza parole. Per capire che cosa succede davvero, dovete aprire <b>sette porte</b>: ognuna custodisce una lettera d'oro. Con le sette lettere formerete la parola che chiude il sonetto.</p>
+   <p class="task">Si gioca <b>tutti insieme</b>: si discute, si decide, una persona va alla lavagna e tocca. Gli errori non costano nulla: servono a capire.</p>
+   <div class="bar"><button class="btn go" data-go="0">Leggiamo il sonetto e partiamo</button></div>`;return}
+  if(i===7){finalRoom();return}
+  const r=R[i],d=st.data[i]||(st.data[i]={});
+  let body='';
+  if(r.type==='rhyme'){d.v=d.v||['A',...Array(13).fill('')];
+    body=`<div class="rhymes">${r.words.map((w,j)=>(j===4||j===8||j===11?`<div class="rh sep">${j===8?'— terzine —':''}</div>`:'')+`<div class="rh"><span><i>v.${j+1}</i>${w}</span><button data-rh="${j}" ${j===0?'disabled':''} aria-label="Rima verso ${j+1}">${d.v[j]||'·'}</button></div>`).join('')}</div>`}
+  if(r.type==='fill'){
+    if(!d.ans){d.ans=[];r.paras.forEach(p=>p.replace(/\{([^}]+)\}/g,(m,a)=>d.ans.push(a)));d.v=Array(d.ans.length).fill('');d.sel=0;d.bank=mix([...d.ans,...r.extra],i*77+13)}
+    let n=0;body=r.paras.map(p=>`<p class="para">${p.replace(/\{([^}]+)\}/g,()=>{const k=n++;return `<button class="slot${d.v[k]?' full':''}${d.sel===k?' sel':''}" data-slot="${k}">${d.v[k]||'&nbsp;'}</button>`})}</p>`).join('')+
+      `<div class="bank">${d.bank.map(b=>`<button class="chip${d.v.includes(b)?' used':''}" data-chip="${b}">${b}</button>`).join('')}</div>`}
+  if(r.type==='order'){d.seq=d.seq||[];d.sh=d.sh||mix(r.items.map((x,k)=>k),i*31+5);
+    body=`<div class="cards">${d.sh.map(k=>{const p=d.seq.indexOf(k);return `<button class="card${p>-1?' in':''}" data-card="${k}"><span class="k">${p>-1?p+1:''}</span>${r.items[k]}</button>`}).join('')}</div>
+     <div class="bar"><button class="btn ghost" data-act="reset">Ricomincia l'ordine</button></div>`}
+  if(r.type==='echo'){d.p=d.p||[];pg.classList.add('clickable');paintEcho(r,d);
+    body=`<p class="task" id="echoN">Parole scelte: <b>${d.p.length}</b> di 3. Toccate di nuovo una parola per toglierla.</p>`}
+  if(r.type==='vf'){d.v=d.v||Array(r.rows.length).fill(null);
+    body=`<div class="vf">${r.rows.map((x,k)=>`<div class="vfr" id="vf${k}"><span>${x[0]}</span><button data-vf="${k}-1" class="${d.v[k]===1?'on':''}">V</button><button data-vf="${k}-0" class="${d.v[k]===0?'on':''}">F</button><span class="fix">${x[2]}</span></div>`).join('')}</div>`}
+  if(r.type==='choice'){body=`<div class="opts">${r.opts.map((o,k)=>`<button class="opt${d.v===k?' on':''}" data-opt="${k}">${String.fromCharCode(97+k)}. ${o}</button>`).join('')}</div>`}
+  room.innerHTML=head(r,i)+body+foot(i);
+  if(st.won.has(i))reveal(i,false);
+}
+
+function paintEcho(r,d){document.querySelectorAll('.w').forEach(w=>{const k=w.dataset.k;w.className='w'+(r.given.includes(k)?' given':'')+(d.p.includes(k)?' pick':'')})}
+
+function msg(t,c){const m=$('#msg');m.className='msg show '+c;m.innerHTML=t}
+
+function check(i,force){
+  const r=R[i],d=st.data[i];let ok=false,bad=0;
+  if(r.type==='rhyme'){if(force)d.v=r.ans.split('');show(i);
+    document.querySelectorAll('[data-rh]').forEach(b=>{const j=+b.dataset.rh;if(!d.v[j]){bad++;return}b.classList.add(d.v[j]===r.ans[j]?'right':'wrong');if(d.v[j]!==r.ans[j])bad++});ok=!bad}
+  if(r.type==='fill'){if(force)d.v=d.ans.slice();d.sel=-1;show(i);
+    document.querySelectorAll('[data-slot]').forEach(b=>{const k=+b.dataset.slot;if(!d.v[k]){bad++;return}const g=d.v[k]===d.ans[k];b.classList.add(g?'right':'wrong');if(!g)bad++});ok=!bad}
+  if(r.type==='order'){if(force)d.seq=r.items.map((x,k)=>k);show(i);
+    document.querySelectorAll('[data-card]').forEach(b=>{const k=+b.dataset.card,p=d.seq.indexOf(k);if(p<0){bad++;return}b.classList.add(p===k?'right':'wrong');if(p!==k)bad++});ok=!bad}
+  if(r.type==='echo'){if(force)d.p=r.ans.slice();show(i);
+    document.querySelectorAll('.w').forEach(w=>{if(d.p.includes(w.dataset.k)){const g=r.ans.includes(w.dataset.k);w.classList.add(g?'okw':'now')}});
+    bad=r.ans.filter(a=>!d.p.includes(a)).length+d.p.filter(p=>!r.ans.includes(p)).length;ok=!bad}
+  if(r.type==='vf'){if(force)d.v=r.rows.map(x=>x[1]);show(i);
+    r.rows.forEach((x,k)=>{const row=$('#vf'+k);if(d.v[k]===null){bad++;return}row.classList.add(d.v[k]===x[1]?'right':'wrong');if(d.v[k]!==x[1])bad++});ok=!bad;
+    if(ok)document.querySelectorAll('.vfr').forEach(x=>x.classList.add('shown'))}
+  if(r.type==='choice'){if(force)d.v=r.ans;show(i);
+    const b=document.querySelector(`[data-opt="${d.v}"]`);if(b)b.classList.add(d.v===r.ans?'right':'wrong');ok=d.v===r.ans;bad=ok?0:1}
+  if(ok){st.won.add(i);seals();reveal(i,true)}
+  else msg(bad===1?'Quasi! C\'è ancora <b>una</b> cosa da sistemare: quella segnata o rimasta vuota.':`Ci siete in parte: restano <b>${bad}</b> elementi da rivedere. Le parti verdi sono giuste, tenetele.`,'no');
+}
+
+function reveal(i,fresh){
+  msg(`<span class="won"><span class="seal done">${WORD[i]}</span>Porta aperta! Avete conquistato la lettera <b>${WORD[i]}</b>.</span>`,'ok');
+  $('#after').innerHTML=`<div class="talk"><h3>Prima di andare avanti, a voce</h3>${R[i].talk}</div><div class="bar"><button class="btn go" data-go="${i+1}">${i<6?'Alla porta successiva':'All\'ultima porta'}</button></div>`;
+}
+
+function finalRoom(){
+  const all=st.won.size===7;
+  room.innerHTML=`<p class="kicker">Ultima porta</p><h2>La parola dello spirito d'amore</h2>
+   <p class="task">${all?'Avete tutte e sette le lettere.':`Avete ${st.won.size} lettere su 7: potete tornare alle porte mancanti toccando i sigilli in alto, oppure provare lo stesso.`} Rimettetele in ordine: è la parola che lo «spirito soave» dice all'anima.</p>
+   <div class="code">${WORD.split('').map((c,k)=>`<input maxlength="1" id="c${k}" aria-label="Lettera ${k+1}" autocomplete="off">`).join('')}</div>
+   <div class="bar"><button class="btn go" data-act="final">Apri</button><button class="tiny" data-act="fsol">Mostra soluzione (docente)</button></div><div class="msg" id="msg"></div><div id="after"></div>`;
+}
+function finalCheck(force){
+  const w=[...Array(7)].map((x,k)=>$('#c'+k));if(force)w.forEach((x,k)=>x.value=WORD[k]);
+  const g=w.map(x=>x.value.toUpperCase()).join('');
+  if(g!==WORD){msg('Non ancora: rileggete l\'ultimo verso del sonetto.','no');return}
+  st.run=false;
+  room.innerHTML=`<p class="kicker">Escape room completata in ${fmt(st.t)}</p><div class="finale">Sospira.</div>
+   <p class="task">Il sonetto si chiude su un invito: l'ultima parola non descrive Beatrice, ma chiede qualcosa a chi legge. Anche voi, leggendo, siete stati «salutati».</p>
+   <div class="talk"><h3>Discussione finale · Conoscenza ed esperienza</h3><p>Dante sostiene che l'amore non si conosce studiandolo, ma solo <b>provandolo</b> (v. 11). Che cosa pensate di questo modo di intendere la conoscenza?</p><p>In quali altri ambiti vale la stessa regola? Facciamo alla lavagna <b>un unico elenco</b> della classe.</p></div>
+   <div class="talk"><h3>Per casa · Un'immagine</h3><p>Immaginate di dover realizzare un'immagine (foto, disegno, pittura) della scena del saluto. Descrivete ambientazione, figure presenti, luce e colori. Dante Gabriel Rossetti ci ha provato nel 1859 con <i>Il saluto di Beatrice</i>.</p></div>
+   <div class="bar"><button class="btn ghost" data-act="restart">Ricomincia da capo</button></div>`;
+  document.querySelectorAll('.w').forEach(x=>x.className='w'+(x.dataset.k==='14-sospira'?' given':''));
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,.w');if(!t)return;const i=st.room,r=R[i],d=st.data[i];
+  if(t.dataset.go!==undefined){if(!st.run&&st.t===0)st.run=true;show(+t.dataset.go);window.scrollTo({top:0});return}
+  if(t.classList.contains('w')){if(!r||r.type!=='echo'||st.won.has(i))return;const k=t.dataset.k;if(r.given.includes(k))return;
+    d.p=d.p.includes(k)?d.p.filter(x=>x!==k):[...d.p,k];paintEcho(r,d);$('#echoN').innerHTML=`Parole scelte: <b>${d.p.length}</b> di 3. Toccate di nuovo una parola per toglierla.`;return}
+  if(t.dataset.rh){const j=+t.dataset.rh,L=['','A','B','C','D','E'];d.v[j]=L[(L.indexOf(d.v[j])+1)%L.length];t.textContent=d.v[j]||'·';t.className='';return}
+  if(t.dataset.slot){const k=+t.dataset.slot;if(d.sel===k&&d.v[k])d.v[k]='';d.sel=k;show(i);return}
+  if(t.dataset.chip){let k=d.sel;if(k<0||k===undefined)k=d.v.indexOf('');if(k<0)return;d.v[k]=t.dataset.chip;const nx=d.v.indexOf('',k);d.sel=nx>-1?nx:d.v.indexOf('');show(i);return}
+  if(t.dataset.card){const k=+t.dataset.card;d.seq=d.seq.includes(k)?d.seq.filter(x=>x!==k):[...d.seq,k];show(i);return}
+  if(t.dataset.vf){const [k,b]=t.dataset.vf.split('-').map(Number);d.v[k]=b;show(i);return}
+  if(t.dataset.opt){d.v=+t.dataset.opt;show(i);return}
+  const a=t.dataset.act;
+  if(a==='check')check(i,false);
+  if(a==='sol')check(i,true);
+  if(a==='hint')msg('<b>Suggerimento.</b> '+r.hint,'hint');
+  if(a==='reset'){d.seq=[];show(i)}
+  if(a==='final')finalCheck(false);
+  if(a==='fsol')finalCheck(true);
+  if(a==='restart'){st.won.clear();st.data={};st.t=0;st.run=false;show(-1)}
+});
+document.addEventListener('input',e=>{const m=e.target.id.match(/^c(\d)$/);if(m&&e.target.value){const n=$('#c'+(+m[1]+1));if(n)n.focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&/^c\d$/.test(e.target.id))finalCheck(false)});
+
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+setInterval(()=>{if(st.run){st.t++;$('#clock').textContent=fmt(st.t)}},1000);
+$('#pause').addEventListener('click',e=>{st.run=!st.run;e.target.textContent=st.run?'Pausa':'Riprendi'});
+$('#full').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(err){}});
+show(-1);
+}
+</script>
+</body>
+</html>
